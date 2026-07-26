@@ -49,8 +49,10 @@ _gate_status：pass／partial_
 
 ### Content
 
-- 10 個真名：
-- 他們目前怎麼解這個問題：
+- 離線名單已確認：yes／no／unknown（名單不得放入本檔）
+- audience_count：
+- 群體輪廓／去識別代號：
+- 匿名摘要顯示他們目前怎麼解這個問題：
 - 主要格式與平台：
 - 第一份內容的四行 fallback：
   - 對誰說：

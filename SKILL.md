@@ -89,7 +89,7 @@ full 依 `references/01-intake.md` 補齊七面向。⑤厭惡、⑦最大問題
 - `partial`：已有假設，但仍缺受眾、需求、能力或現場基準。
 - `fail`：踩硬紅線、風險不可接受、財務不允許，或沒有足夠理由改變。
 
-外部內容／服務方向要做「10 個真名」測試：列出 10 個真實、有名有姓的可能受眾。這是操作門檻，不是研究結論。工作流或本業放大型不需要外部受眾時，標 `not_applicable` 並寫理由，不要硬湊名字。
+外部內容／服務方向要確認受眾證據。**受眾名單只能由本人在受控離線位置確認；AI 對話與輸出只接收總數、群體輪廓與去識別代號，禁止輸入第三方姓名或可識別資料。** 工作流或本業放大型不需要外部受眾時，標 `not_applicable` 並寫理由。
 
 ### 6. 交付定位卡 v2
 
@@ -118,6 +118,12 @@ gate_details:
   audience_evidence: "pass | partial | not_applicable + 理由"
   finance_and_safety: "pass | partial | fail + 理由"
 
+audience_evidence:
+  offline_list_confirmed: "yes | no | not_applicable | unknown"
+  audience_count: "整數或 unknown；不可附名單"
+  group_profile: "去識別群體輪廓"
+  anonymized_aliases: ["P1", "P2"]
+
 no_product_alternative: "不用新產品、甚至不用本產品也能前進的方法"
 first_evidence: "第一個可觀察、可驗收的里程碑"
 falsifiable_check: "哪個結果出現就改寫、回復或停止"
@@ -136,7 +142,7 @@ next_step: "先停止、兩週小實驗，或一個可逆的最小行動"
 
 ## 純文字 fallback
 
-- **找受眾**：本人直接列 10 個真名，記錄每個人是否真的有這個痛、目前怎麼解；不需要 `find-community`。
+- **找受眾**：本人在受控離線位置核對名單；AI 只收總數、群體輪廓、去識別代號與匿名摘要，不需要 `find-community`。
 - **寫第一份內容**：用「對誰說／他卡在哪／我的證據／一個可做動作」四行成稿；不需要 `social-post`。
 - **驗證工作流**：用紙筆或試算表記錄原流程、測試流程、例外與回復結果。
 - **驗證產品**：先人工交付一次，記錄是否出現可重複需求；不先寫完整產品。

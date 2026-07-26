@@ -1,6 +1,6 @@
 # Profile · <代號>
 
-> 複製到 `runners/<代號>/profile.md`。公開或共用環境使用代號，不用真名。
+> 複製到 `runners/<代號>/profile.md`。公開或共用環境只使用去識別代號，不記錄可識別姓名。
 > 未知一律標 `待補`；AI 推論不得冒充本人原話；敏感資料先去識別化。
 
 > version: positioning-profile/v2
@@ -73,6 +73,9 @@
 - 完全不做新產品能否解題：是／否／待驗證
 - 財務與安全條件：pass／partial／fail + 理由
 - 外部受眾證據：pass／partial／not_applicable + 理由
+- 離線名單已確認：yes／no／not_applicable／unknown
+- audience_count：整數或 unknown；不可附名單
+- 群體輪廓／去識別代號：
 
 ---
 
