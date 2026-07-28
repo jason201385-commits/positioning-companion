@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+import struct
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -21,6 +22,7 @@ REQUIRED = (
     "references/02-choose-lane.md",
     "references/賽道庫.md",
     "docs/index.html",
+    "docs/og.png",
     "docs/prompt-full.txt",
     "evals/evals.json",
 )
@@ -96,12 +98,29 @@ def validate_assets(errors: list[str]) -> None:
     if source != generated:
         errors.append("docs/prompt-full.txt is stale; run scripts/build_public_assets.py")
     html = text(ROOT / "docs" / "index.html")
-    for token in ("copyQuickBtn", "copyFullBtn", "quickPromptText", "prompt-full.txt"):
+    for token in (
+        "copyQuickBtn",
+        "copyFullBtn",
+        "quickPromptText",
+        "prompt-full.txt",
+        "og.png",
+        "fullFallbackLink",
+        "retryFullBtn",
+    ):
         if token not in html:
             errors.append(f"docs/index.html missing {token}")
     for stale in ("不用帳號", "十幾分鐘"):
         if stale in html:
             errors.append(f"docs/index.html contains stale claim: {stale}")
+    og_path = ROOT / "docs" / "og.png"
+    if og_path.is_file():
+        data = og_path.read_bytes()
+        if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
+            errors.append("docs/og.png is not a valid PNG")
+        else:
+            width, height = struct.unpack(">II", data[16:24])
+            if (width, height) != (1200, 630):
+                errors.append(f"docs/og.png must be 1200x630, got {width}x{height}")
 
 
 def validate_method(errors: list[str]) -> None:
