@@ -2,6 +2,7 @@
 
 > 複製到 `runners/<代號>/profile.md`。公開或共用環境只使用去識別代號，不記錄可識別姓名。
 > 未知一律標 `待補`；AI 推論不得冒充本人原話；敏感資料先去識別化。
+> 中斷史預設留白，只有本人提到時才填。
 
 > version: positioning-profile/v2
 > run_depth: quick | full
@@ -63,6 +64,7 @@
 - 已試過與卡點：
 - 分類：方向型／工作流型／本業放大型／障礙型／暫停型
 - 第一個「可是」：
+- 中斷史：
 
 ---
 
@@ -81,6 +83,7 @@
 
 ## 收斂
 
+- 必問項完成度：好惡／厭惡（三步）／完成題　各填 已問／未問
 - mode 候選：content／workflow／business-amplifier／pause
 - core_problem：
 - identity_draft：[AI 建議，待本人確認]
