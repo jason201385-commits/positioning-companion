@@ -55,9 +55,10 @@
 
 ### ⑥ 當前現金流／現有價值
 - 收入型態：固定薪水／接案／生意／混合／待補
-- 目標：增加收入／改善本業／轉換主業／待補
+- 目標（可複選）：增加收入／改善本業／轉換主業／還不確定／待補
 - 最值得保留的資產：
 - 不可被實驗破壞的收入來源：
+- 需求線索（只記群體輪廓與行為）：
 
 ### ⑦ 最大問題 ★
 - 具體場景：
@@ -89,8 +90,17 @@
 - identity_draft：[AI 建議，待本人確認]
 - candidate_directions：
   1. ……
+     - 養活自己的方式（`earning_path`）：
+     - 付費證據（`payer_evidence`）：
+     - 自媒體放大方式（`media_amplifier`）：
   2. ……
+     - 養活自己的方式（`earning_path`）：
+     - 付費證據（`payer_evidence`）：
+     - 自媒體放大方式（`media_amplifier`）：
   3. ……
+     - 養活自己的方式（`earning_path`）：
+     - 付費證據（`payer_evidence`）：
+     - 自媒體放大方式（`media_amplifier`）：
 - no_product_alternative：
 - first_evidence：
 - falsifiable_check：

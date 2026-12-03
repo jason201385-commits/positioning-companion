@@ -27,6 +27,35 @@ REQUIRED = (
     "evals/evals.json",
 )
 
+CANDIDATE_FIELDS = (
+    ("養活自己的方式", "earning_path"),
+    ("付費證據", "payer_evidence"),
+    ("自媒體放大方式", "media_amplifier"),
+)
+
+# Each entry identifies the start and end of a format, whether it prints YAML
+# names as well as labels, and the number of candidates printed in that format.
+YAML_CANDIDATE = ("\n```yaml\ncandidate:", "\n```", True, 1)
+PROFILE_CANDIDATES = ("\n- candidate_directions：", "\n- ", True, 3)
+CANDIDATE_FORMATS = {
+    "SKILL.md": (("\n### 4. 生候選並讓本人選\n", "\n### ", True, 1),),
+    "references/01-intake.md": (PROFILE_CANDIDATES,),
+    "references/02-choose-lane.md": (
+        YAML_CANDIDATE,
+        ("\n```text\n候選 A：", "\n```", False, 1),
+    ),
+    "references/定位引擎.md": (
+        ("\n```text\n候選：", "\n```", False, 1),
+        ("\n| 情境 |", "\n", False, 1),
+    ),
+    "references/對話骨架.md": (("\n### 第五幕", "\n### 第六幕", True, 1),),
+    "references/賽道庫.md": (YAML_CANDIDATE,),
+    "runners/_範本/profile.md": (PROFILE_CANDIDATES,),
+    "一鍵定位-貼上任何AI.md": (("\n```text\n候選：", "\n```", True, 1),),
+    "docs/prompt-full.txt": (("\n```text\n候選：", "\n```", True, 1),),
+    "docs/index.html": (("\n· 每個候選補三欄：", "\n", True, 1),),
+}
+
 CLAIM_PATTERNS = {
     "market rate": re.compile(r"行情(?:參考值)?\s*[:：]"),
     "income claim": re.compile(r"(?:月收|時薪)(?:參考)?(?:區間|落點)?\s*[:：]\s*(?:NT\$|USD|\$|\d)"),
@@ -136,6 +165,77 @@ def validate_method(errors: list[str]) -> None:
         errors.append("one-click prompt lacks 暫不定位 outcome")
 
 
+def validate_candidate_fields(errors: list[str]) -> None:
+    for rel, formats in CANDIDATE_FORMATS.items():
+        path = ROOT / rel
+        if not path.is_file():
+            errors.append(f"missing candidate format file: {rel}")
+            continue
+        content = text(path)
+        for start, end, has_yaml_names, minimum_count in formats:
+            _, start_found, remainder = content.partition(start)
+            block, end_found, _ = remainder.partition(end)
+            location = start.strip().replace("\n", " ")
+            if not start_found or not end_found:
+                errors.append(f"missing candidate format: {rel} ({location})")
+                continue
+            for label, key in CANDIDATE_FIELDS:
+                # 中文欄名以候選格式的分隔符號界定。
+                label_pattern = rf"(?:^|[\s「：、]){re.escape(label)}(?=$|[\s（：」。])"
+                if len(re.findall(label_pattern, block)) < minimum_count:
+                    errors.append(f"{rel} ({location}) missing candidate field {label}")
+                if has_yaml_names and len(re.findall(rf"\b{re.escape(key)}\b", block)) < minimum_count:
+                    errors.append(f"{rel} ({location}) missing candidate field {key}")
+
+
+def validate_report_and_income(errors: list[str]) -> None:
+    for rel in ("references/定位引擎.md", "SKILL.md", "一鍵定位-貼上任何AI.md"):
+        if "定位報告" not in text(ROOT / rel):
+            errors.append(f"{rel} missing 定位報告")
+
+    income_path = ROOT / "references/03-第一筆收入.md"
+    if not income_path.is_file():
+        errors.append("missing definition file: references/03-第一筆收入.md")
+        return
+    income = text(income_path)
+    definitions = {
+        "### 收入形式": (
+            "- **替人做**",
+            "- **教人做**",
+            "- **做成東西**",
+            "- **與人合作**",
+            "- **在本業內**",
+            "- **這個階段不規劃新的收入形式**",
+        ),
+        "## 8. 分開記兩種進度": (
+            "1. **已付款**",
+            "2. **付出時間或名聲的具體承諾**",
+            "3. **具體詢問**",
+            "4. **口頭表態、按讚、稱讚或免費登記**",
+        ),
+    }
+    for heading, entries in definitions.items():
+        _, _, remainder = income.partition(f"\n{heading}\n")
+        section = re.split(r"(?m)^#{1,6} ", remainder, maxsplit=1)[0]
+        for entry in entries:
+            if not re.search(rf"(?m)^{re.escape(entry)}", section):
+                errors.append(f"{income_path.relative_to(ROOT)} ({heading}) missing {entry}")
+
+    one_click_rel = "一鍵定位-貼上任何AI.md"
+    one_click = text(ROOT / one_click_rel)
+    _, _, income_line = one_click.partition("\n- 養活自己的方式依線索選一種為主。")
+    _, _, evidence_line = one_click.partition("\n證據從強到弱依序為")
+    embedded = {
+        "### 收入形式": income_line.partition("。")[0].split("、"),
+        "## 8. 分開記兩種進度": re.findall(r"「([^」]+)」", evidence_line.partition("。")[0]),
+    }
+    for heading, names in embedded.items():
+        for entry in definitions[heading]:
+            name = entry.split("**")[1]
+            if name not in names:
+                errors.append(f"{one_click_rel} missing {name} ({heading})")
+
+
 def validate_claims(errors: list[str]) -> None:
     for path in ROOT.rglob("*.md"):
         if ".git" in path.parts or "evals" in path.parts:
@@ -164,6 +264,8 @@ def validate_evals(errors: list[str]) -> None:
         for key in ("id", "prompt", "expected_output", "assertions"):
             if not case.get(key):
                 errors.append(f"eval {case.get('id', '?')} missing {key}")
+        if case.get("mode") not in ("single", "conversation"):
+            errors.append(f"eval {case.get('id', '?')} mode must be single or conversation")
 
 
 def validate_privacy(errors: list[str]) -> None:
@@ -199,6 +301,8 @@ def main() -> int:
         validate_claims(errors)
         validate_evals(errors)
         validate_privacy(errors)
+        validate_candidate_fields(errors)
+        validate_report_and_income(errors)
     if errors:
         print("VALIDATION FAILED")
         for item in errors:
