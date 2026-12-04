@@ -19,6 +19,8 @@ _gate_status：pass／partial_
 - falsifiable_check：
 - 停止／回復條件：
 
+`first_evidence` 填第一個可觀察的行為。適用對外收費規則時，由本人確認或改寫哪個行為代表付費。填法見 `../../references/03-第一筆收入.md` 第 8 節。
+
 ## 不可踩紅線
 
 - 交付紅線：
