@@ -188,6 +188,75 @@ def validate_candidate_fields(errors: list[str]) -> None:
                     errors.append(f"{rel} ({location}) missing candidate field {key}")
 
 
+CANONICAL_GATES = (
+    ("A", "本人有親自回答嗎？"),
+    ("B", "主訴適合定位嗎？"),
+    ("C", "真的需要新方向嗎？"),
+    ("D", "真的需要內容嗎？"),
+    ("E", "真的需要新產品嗎？"),
+    ("F", "財務與安全允許嗎？"),
+    ("G", "建議能被推翻嗎？"),
+)
+GATE_HEADING_FILES = (
+    "references/定位引擎.md",
+    "references/02-choose-lane.md",
+    "一鍵定位-貼上任何AI.md",
+    "docs/prompt-full.txt",
+)
+STALE_GATE_PATTERNS = (
+    re.compile(r"Gate D[：:「『\"].{0,12}(?:能被推翻|可推翻)"),
+    re.compile(r"Gate E[：:「『\"].{0,12}(?:能被推翻|可推翻)"),
+    re.compile(r"Gate B[：:「『\"].{0,12}需要內容"),
+    re.compile(r"Gate A[：:「『\"].{0,12}需要新方向"),
+    re.compile(r"Gate C[：:「『\"].{0,12}需要新產品"),
+    re.compile(r"Gate D[：:「『\"].{0,16}財務與安全"),
+    re.compile(r"#gate-d財務與安全允許嗎"),
+    re.compile(r"#gate-e"),
+)
+
+
+def validate_reverse_gates(errors: list[str]) -> None:
+    skill = text(ROOT / "SKILL.md")
+    for letter, title in CANONICAL_GATES:
+        token = f"Gate {letter}：{title}"
+        if token not in skill:
+            errors.append(f"SKILL.md missing canonical reverse gate {token}")
+    for rel in GATE_HEADING_FILES:
+        content = text(ROOT / rel)
+        for letter, title in CANONICAL_GATES:
+            heading = f"### Gate {letter}：{title}"
+            if heading not in content:
+                errors.append(f"{rel} missing reverse-gate heading {heading}")
+    scan_roots = [
+        ROOT / "SKILL.md",
+        ROOT / "README.md",
+        ROOT / "一鍵定位-貼上任何AI.md",
+        ROOT / "新手安裝使用指南.md",
+        ROOT / "docs" / "prompt-full.txt",
+        ROOT / "evals" / "evals.json",
+    ]
+    scan_roots.extend((ROOT / "references").glob("*.md"))
+    scan_roots.extend((ROOT / "runners").rglob("*.md"))
+    for path in scan_roots:
+        if not path.is_file():
+            continue
+        content = text(path)
+        rel = path.relative_to(ROOT)
+        for pattern in STALE_GATE_PATTERNS:
+            match = pattern.search(content)
+            if match:
+                line = content.count("\n", 0, match.start()) + 1
+                errors.append(f"stale reverse-gate lettering: {rel}:{line}: {match.group(0)}")
+    income = text(ROOT / "references/03-第一筆收入.md")
+    if "Gate F「財務與安全允許嗎？」" not in income:
+        errors.append("references/03-第一筆收入.md missing Gate F finance reference")
+    evals = text(ROOT / "evals" / "evals.json")
+    if "Gate F「財務與安全允許嗎？」" not in evals:
+        errors.append("evals/evals.json missing Gate F finance reference")
+    if "Gate D「真的需要內容嗎？」" not in evals:
+        errors.append("evals/evals.json missing Gate D content reference")
+
+
 def validate_report_and_income(errors: list[str]) -> None:
     for rel in ("references/定位引擎.md", "SKILL.md", "一鍵定位-貼上任何AI.md"):
         if "定位報告" not in text(ROOT / rel):
@@ -303,6 +372,7 @@ def main() -> int:
         validate_privacy(errors)
         validate_candidate_fields(errors)
         validate_report_and_income(errors)
+        validate_reverse_gates(errors)
     if errors:
         print("VALIDATION FAILED")
         for item in errors:

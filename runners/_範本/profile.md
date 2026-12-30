@@ -71,10 +71,13 @@
 
 ## 反向 gate
 
-- 真的需要新方向嗎：pass／partial／fail + 理由
-- 完全不做內容能否驗證：是／否／待驗證
-- 完全不做新產品能否解題：是／否／待驗證
-- 財務與安全條件：pass／partial／fail + 理由
+- Gate A 本人有親自回答嗎：是／否 + 理由
+- Gate B 主訴適合定位嗎：是／否 + 理由
+- Gate C 真的需要新方向嗎：pass／partial／fail + 理由
+- Gate D 完全不做內容能否驗證：是／否／待驗證
+- Gate E 完全不做新產品能否解題：是／否／待驗證
+- Gate F 財務與安全條件：pass／partial／fail + 理由
+- Gate G 建議能被推翻嗎：已填 `falsifiable_check`／待補
 - 外部受眾證據：pass／partial／not_applicable + 理由
 - 離線名單已確認：yes／no／not_applicable／unknown
 - audience_count：整數或 unknown；不可附名單
